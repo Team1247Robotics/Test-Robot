@@ -25,11 +25,12 @@ public class Robot extends TimedRobot {
   private double lastFF = -1;
   private double lastMin = -1;
   private double lastMax = -1;
+  private double targetRPM = 460;
 
   @Override
   public void robotInit() {
 
-    motor = new SparkFlex(1, MotorType.kBrushless);
+    motor = new SparkFlex(9, MotorType.kBrushless);
     controller = motor.getClosedLoopController();
     encoder = motor.getEncoder();
 
@@ -37,7 +38,7 @@ public class Robot extends TimedRobot {
     double defaultFF = 12.0 / 6200.0;
 
     // Dashboard Inputs
-    SmartDashboard.putNumber("Target RPM", 460);
+    SmartDashboard.putNumber("Target RPM", targetRPM);
     SmartDashboard.putNumber("kP", 0.0001);
     SmartDashboard.putNumber("kI", 0.0);
     SmartDashboard.putNumber("kD", 0.0);
@@ -46,13 +47,21 @@ public class Robot extends TimedRobot {
     SmartDashboard.putNumber("Max Output", 0.25);
 
     SmartDashboard.putBoolean("Enable Velocity Control", true);
+    SmartDashboard.putNumber("Actual RPM", encoder.getVelocity());
+    SmartDashboard.putNumber("Applied Output", motor.getAppliedOutput());
+    SmartDashboard.putNumber("Bus Voltage", motor.getBusVoltage());
+    SmartDashboard.putNumber("Error RPM", targetRPM - encoder.getVelocity());
   }
 
   @Override
   public void teleopPeriodic() {
 
     // --- Read dashboard ---
-    double targetRPM = SmartDashboard.getNumber("Target RPM", 0);
+    if ( targetRPM != SmartDashboard.getNumber("Target RPM", 0)) {
+      System.out.println("RPM Changed");
+      double targetRPM = SmartDashboard.getNumber("Target RPM", 0);
+
+    }
 
     double kP = SmartDashboard.getNumber("kP", 0);
     double kI = SmartDashboard.getNumber("kI", 0);
@@ -61,6 +70,11 @@ public class Robot extends TimedRobot {
 
     double min = SmartDashboard.getNumber("Min Output", -1);
     double max = SmartDashboard.getNumber("Max Output", 1);
+
+    SmartDashboard.putNumber("Actual RPM", encoder.getVelocity());
+    SmartDashboard.putNumber("Applied Output", motor.getAppliedOutput());
+    SmartDashboard.putNumber("Bus Voltage", motor.getBusVoltage());
+    SmartDashboard.putNumber("Error RPM", targetRPM - encoder.getVelocity());
 
     boolean enabled = SmartDashboard.getBoolean("Enable Velocity Control", true);
 
