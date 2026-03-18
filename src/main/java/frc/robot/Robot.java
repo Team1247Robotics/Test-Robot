@@ -66,6 +66,23 @@ public class Robot extends TimedRobot {
   }
 
   @Override
+public void teleopPeriodic() {
+  double time = edu.wpi.first.wpilibj.Timer.getFPGATimestamp();
+
+  if (time % 6.0 < 3.0) {
+    controller.setSetpoint(500.0, ControlType.kVelocity);
+  } else {
+    controller.setSetpoint(2000.0, ControlType.kVelocity);
+  }
+
+  SmartDashboard.putNumber("Actual RPM", encoder.getVelocity());
+  SmartDashboard.putNumber("Applied Output", motor.getAppliedOutput());
+  SmartDashboard.putNumber("Bus Voltage", motor.getBusVoltage());
+
+  System.out.println("Actual RPM = " + encoder.getVelocity());
+  System.out.println("Applied Output = " + motor.getAppliedOutput());
+}
+  /*@Override
   public void teleopPeriodic() {
     boolean velocityEnabled = SmartDashboard.getBoolean("Enable Velocity Control", true);
 
@@ -124,5 +141,5 @@ public class Robot extends TimedRobot {
         + " AppliedOutput=" + appliedOutput
         + " BusVoltage=" + busVoltage
     );
-  }
+  } */
 }
